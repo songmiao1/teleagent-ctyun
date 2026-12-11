@@ -4,6 +4,12 @@ TeleAgent 云电脑的 **实例保活 + 一键打开 + 每日积分 + 电源管�
 
 > 基于 [ihpdc/teleagent-baohuo](https://github.com/ihpdc/teleagent-baohuo) v2.1.8 整理。当前版本见 `package.json` 与面板页头；逐条修复历史见 [CHANGELOG.md](CHANGELOG.md)。
 
+## Windows 后台服务版
+
+从[本仓库 Releases](https://github.com/songmiao1/teleagent-ctyun/releases) 下载 Windows x64 ZIP，完整解压后双击 `Install.cmd`。安装包内置 Node.js，安装为自动延迟启动的 Windows 服务，无需登录 Windows；面板默认在 `http://127.0.0.1:8590`，首次设置密码并添加平台账号后即可后台保活。支持进程守护、卡死检测、日志轮转，升级和卸载保留账号数据。
+
+支持 Windows 10/11 x64、Windows Server 2016 及更新版本，需要 .NET Framework 4.7.2+。[完整安装、升级和排错说明](windows/README.md)。**若程序装在云电脑自身，平台关机后它无法自行开机；这类恢复仍需外部常开设备。**
+
 ## 功能
 
 - **多账号**：一个面板管多个云电脑账号（上限 20），各自独立保活 / 领取 / 电源计划，凭据与配置互不影响；领取时刻自动错峰。

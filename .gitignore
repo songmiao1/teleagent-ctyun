@@ -13,3 +13,5 @@ node_modules/
 # 损坏的密钥备份（loadSecret 自愈时生成）
 .secret.bad-*
 build-info.json
+dist/
+.windows-cache/

@@ -257,6 +257,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Service watchdog: loopback + per-process random token, no account details.
+  // Disabled for ordinary source/Docker runs unless a supervisor supplies a token.
+  if (req.method === 'GET' && url.pathname === '/healthz') {
+    const remote = req.socket.remoteAddress;
+    const local = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    if (!local || !process.env.TA_HEALTH_TOKEN || req.headers['x-teleagent-health'] !== process.env.TA_HEALTH_TOKEN) {
+      res.writeHead(404, { 'cache-control': 'no-store' });
+      res.end();
+      return;
+    }
+    return json(res, { ok: true, service: 'teleagent-ctyun', pid: process.pid });
+  }
+
   // 同站 CSRF 防护：SameSite=Strict 只挡跨站点，同域名/同 IP 另一端口下的
   // 恶意页面仍会带上 Cookie。浏览器对跨站写请求一定会带 Origin，
   // 带了就必须与本站一致（反代场景以 X-Forwarded-Host 为准）。
