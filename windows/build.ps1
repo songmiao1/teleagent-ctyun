@@ -44,7 +44,8 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'WINSW-LICENSE.txt') -Destinatio
 Copy-Item -LiteralPath $wrapper -Destination (Join-Path $bundle 'TeleAgentCtyun.exe')
 $revision = (& git -C $root rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Cannot determine source revision.' }
-@{ built_at = [DateTime]::UtcNow.ToString('o'); revision = $revision } | ConvertTo-Json | Set-Content (Join-Path $bundle 'build-info.json') -Encoding UTF8
+$buildInfo = @{ built_at = [DateTime]::UtcNow.ToString('o'); revision = $revision } | ConvertTo-Json
+[IO.File]::WriteAllText((Join-Path $bundle 'build-info.json'), $buildInfo, (New-Object Text.UTF8Encoding($false)))
 $files = @(Get-ChildItem -LiteralPath $bundle -Recurse -File | Sort-Object FullName | ForEach-Object {
     @{ path = $_.FullName.Substring($bundle.Length + 1).Replace('\', '/'); sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 })

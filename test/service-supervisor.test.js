@@ -99,7 +99,7 @@ test('service restarts a killed server and keeps credentials', async (t) => {
 
 test('watchdog replaces an unresponsive child instead of trusting an occupied port', async (t) => {
   const port = await freePort();
-  const { supervisor, dir } = supervise(t, { port, log: console.log, stdio: 'inherit' });
+  const { supervisor, dir } = supervise(t, { port });
   const fixture = path.join(dir, 'fixture.cjs');
   fs.writeFileSync(fixture, `
     const http = require('node:http');
