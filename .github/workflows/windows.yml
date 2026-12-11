@@ -1,0 +1,59 @@
+name: Windows package
+
+on:
+  push:
+    branches: [codex/windows-service]
+    tags: ['windows-v*']
+  pull_request:
+    paths: ['windows/**', 'lib/**', 'server.js', 'test/**', 'package*.json', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Parse PowerShell with Windows PowerShell 5.1
+        shell: powershell
+        run: ./windows/check-syntax.ps1
+      - run: npm test
+      - name: Build verified offline installation bundle
+        shell: powershell
+        run: ./windows/build.ps1
+      - name: Install and exercise the actual Windows service
+        shell: powershell
+        run: ./windows/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teleagent-ctyun-windows-x64
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/windows-v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: teleagent-ctyun-windows-x64
+          path: dist
+      - name: Publish Windows prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node windows/release.cjs
